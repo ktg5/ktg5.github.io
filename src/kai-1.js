@@ -1,0 +1,1 @@
+var e=`/img/kai-1.png`;export{e as default};

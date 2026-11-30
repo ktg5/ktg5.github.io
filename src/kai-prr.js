@@ -1,0 +1,1 @@
+var e=`/assets/kai-prr.ogg`;export{e as default};

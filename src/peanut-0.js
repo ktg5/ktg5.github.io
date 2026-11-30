@@ -1,0 +1,1 @@
+var e=`/img/peanut-0.png`;export{e as default};
