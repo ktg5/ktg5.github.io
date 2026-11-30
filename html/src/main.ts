@@ -3,8 +3,6 @@ import { type getChannelData, twitchgql } from './twitch.js';
 // @ts-ignore
 import { Howl } from 'howler';
 
-import bdayLogo from '/img/logo-w1-birthday.png';
-
 
 var bigTileSize: number | undefined,
     // @ts-ignore
@@ -28,7 +26,7 @@ export function vh(percent: number) {
     var h = Math.max(document.documentElement.clientHeight, window.innerHeight || 0);
     return (percent * h) / 100;
 }
-  
+
 export function vw(percent: number) {
     var w = Math.max(document.documentElement.clientWidth, window.innerWidth || 0);
     return (percent * w) / 100;
@@ -140,7 +138,7 @@ export function makeScrollbar(wrapper: HTMLElement) {
                     wrapper.scrollLeft = eq;
                 });
             break;
-        
+
             case 'right':
                 elmnt.addEventListener('click', () => {
                     if (mobileMode) return;
@@ -190,7 +188,7 @@ export function denyMouse(state: boolean) {
             case true:
                 denyDiv.style.display = 'block';
             break;
-        
+
             case false:
                 denyDiv.style.display = 'none';
             break;
@@ -388,7 +386,7 @@ if (import.meta.env.DEV) window.fetch = async (...args): Promise<Response> => {
                     const newUrl = new URL(`${location.origin}/${appxRoot}/${ogUrl}`);
 
                     if (ogUrl.startsWith(appxRoot)) return ogRes;
-                    
+
                     return await demand(newUrl);
                 } else return ogRes;
             }
@@ -436,7 +434,9 @@ window.addEventListener('load', async () => {
 
 
     // Birthday stuff
-    if (currentDate.getMonth() === 6 && currentDate.getDate() === 12) (document.querySelector('[data-item-id="ktg5"] .item-logo img') as HTMLImageElement).src = bdayLogo;
+    if (currentDate.getMonth() === 6 && currentDate.getDate() === 12) {
+        // TODO: need to work on new birthday payload
+    }
 
 
     // Load time related things
@@ -482,11 +482,11 @@ window.addEventListener('load', async () => {
             const items = Array.from(group.children) as HTMLElement[];
             const itemHeight = items[0]?.offsetHeight;
             const gap = parseInt(getComputedStyle(group).gap);
-    
+
             const totalHeightPerItem = itemHeight + gap;
             const itemsPerColumn = Math.floor(groupHeight / totalHeightPerItem);
             const numColumns = Math.ceil(items.length / itemsPerColumn);
-    
+
             let itemWidth = items[0]?.offsetWidth;
             if (items[0].classList.contains('item-group-m')) {
                 const itemGroup = Array.from(items[0].children) as HTMLElement[];
@@ -550,14 +550,14 @@ window.addEventListener('load', async () => {
     window.addEventListener('touchstart', (e) => {
         // Mobile buttons
         startY = e.touches[0].clientY;
-    
+
         const fromBottom = window.innerHeight - startY;
         if (!(fromBottom < window.innerHeight * 0.07)) startY = null;
     });
     window.addEventListener('touchmove', (e) => {
         // Mobile buttons
         if (startY === null) return;
-    
+
         const currentY = e.touches[0].clientY;
         const deltaY = startY - currentY;
 
@@ -588,7 +588,7 @@ window.addEventListener('load', async () => {
         if (!hintName || !hintsData) return;
 
         // If the hint is not in the hintsData
-        if (!hintsData[hintName]) { 
+        if (!hintsData[hintName]) {
             hintsData[hintName] = false;
             saveToHints(hintsData);
         }
@@ -598,7 +598,7 @@ window.addEventListener('load', async () => {
         hintActions.forEach(hintAction => {
             const hintEvent = hintAction.getAttribute('data-hint-action');
             const hintToggle = hintDiv.querySelector(`label[data-hint-tied="${hintAction.getAttribute('data-hint-tied')}"]`);
-            
+
             // Click action
             hintAction.addEventListener('click', () => {
                 switch (hintEvent) {
@@ -634,7 +634,7 @@ window.addEventListener('load', async () => {
             const start = element.scrollTop;
             const distance = target - start;
             const startTime = performance.now();
-        
+
             // ease animation
             function animation(t: number) {
                 return t < 0.5
@@ -657,7 +657,7 @@ window.addEventListener('load', async () => {
                 if (stopStepping) t = 1;
                 const easedProgress = animation(t);
                 element.scrollTop = start + distance * easedProgress;
-            
+
                 if (t < 1) {
                     requestAnimationFrame(step);
                 } else {
@@ -685,7 +685,7 @@ window.addEventListener('load', async () => {
             } else {
                 groupDiv.style.display = '';
             }
-            
+
 
             // to be figured out xdd
             // const groupChildren = [...groupDiv.children];
@@ -790,7 +790,7 @@ window.addEventListener('load', async () => {
                     tileTitle = "Next Video";
                     desc2Txt = `Premieres in ${calcDateDiffToTxt(new Date(data.premiereTime))}`;
                 break;
-            
+
                 default:
                     desc2Txt = `${data.published}${typeof data.views == "string" ? ` - ${data.views}` : ""}`;
                 break;
@@ -815,7 +815,7 @@ window.addEventListener('load', async () => {
             "method": "POST"
         }).then(async rawData => {
             const data = await rawData.json();
-            
+
             if (data.constructor == [].constructor) {
                 ytDataDiv.setAttribute("data-scroll-atend", "copyfirst");
                 data.forEach((subData: any) => { initYTTile(subData) });
@@ -868,7 +868,7 @@ window.addEventListener('load', async () => {
                 method: "POST"
             }).then(async (d) => {
                 if (!d.ok) return console.warn(`twitter lookups are not working!!! FUCK TWITTER!!!!!!!!`);
-                
+
                 const json = await d.json();
 
                 if (json.err) return;
@@ -884,7 +884,7 @@ window.addEventListener('load', async () => {
     ${json.text ? `<p class="desc2 one-line-text">${json.text}</p>` : ''}
     <p class="desc3 one-line-text">
         <span style="margin-right: 8px">💬 ${json.stats.replies}</span>
-        <span style="margin-right: 8px">🔄 ${json.stats.retweets}</span> 
+        <span style="margin-right: 8px">🔄 ${json.stats.retweets}</span>
         <span>💙 ${json.stats.likes}</span>
     </p>
 </div>
@@ -910,14 +910,14 @@ window.addEventListener('load', async () => {
             // Set to twitch live tile
             const friendTile = document.querySelector(`[data-item-id="greet.${k}"]`) as HTMLAreaElement;
             if (twitch.live) {
-                friendTile.href = `/redirect?=${twitch.profileURL}`;
+                friendTile.href = `${twitch.profileURL}`;
                 const newTile = document.createElement('div');
                 newTile.classList.add(`item-tile`);
                 newTile.setAttribute('data-scroll-delay', '5');
                 newTile.setAttribute('data-item-style', 'text');
                 newTile.innerHTML = `
 <div class="item-data" style="padding-top: 10px">
-    <h3>They Live!</h3>
+    <h3>Live!</h3>
     <p class="desc1 one-line-text">${twitch.broadcastSettings.title}</p>
     <p class="desc2" one-line-text>${twitch.stream.viewersCount} viewers</p>
 </div>
@@ -1004,9 +1004,9 @@ window.addEventListener('load', async () => {
 
                             // Get currently shown tile
                             let currentTile;
-                            for (const tile of itemTiles) { if (tile.offsetTop === itemContent.scrollTop) currentTile = tile; } 
+                            for (const tile of itemTiles) { if (tile.offsetTop === itemContent.scrollTop) currentTile = tile; }
                             if (!currentTile) return;
-                            
+
                             // Get scroll-delay & then do check for scrollingignign
                             // IGN??????????????????????????? real
                             let tileDelay = Number(currentTile.getAttribute('data-scroll-delay'));

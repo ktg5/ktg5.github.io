@@ -58,7 +58,7 @@ function preloadAppx(doc: Document) {
                     await font.load();
                     resolve(null);
                 break;
-            
+
                 default:
                     alert(`error happened when trying to load a preload, check console. if you're a viewer, please just close the app.`)
                     reject(`unknown type: ${type}`);
@@ -87,7 +87,14 @@ function preloadAppx(doc: Document) {
             }
         }
 
-        await Promise.all(promises);
+        try {
+            await Promise.all(promises);
+        } catch (error) {
+            const errTxt = 'preload assets failed when loading pointed doc';
+            alert(`${errTxt} more in console`);
+            console.error(doc);
+            throw new Error(errTxt);
+        }
         resolve(elmnts);
     });
 }
@@ -125,7 +132,7 @@ export class Appx {
     async toggleTaskbar (stat: boolean) {
         // added this here cuz in case of possible multi-tasking xdd
         // has to edited a bit tho if i were to do that
-        // 
+        //
         // and i ain't ever doing it i hope
         if (this.taskbarLock === false) {
             let toggle = () => {
@@ -209,12 +216,12 @@ export class Appx {
 
 
             // use appx root only if in dev mode
-            // 
-            // bfprofeditor is becoming a good example of something that feels seperate than 
+            //
+            // bfprofeditor is becoming a good example of something that feels seperate than
             // the whole site and also works by just going to it's actual url.
             if (import.meta.env.DEV) {
                 if (tile.root !== undefined) appxRoot = tile.root;
-            } else tile.root = undefined;           
+            } else tile.root = undefined;
 
 
             Main.denyMouse(true);
@@ -322,7 +329,7 @@ export class Appx {
                     && hintsData.titlebar !== true
                 ) Main.toggleHint('titlebar');
 
-                
+
                 const displayAppx = () => {
                     if (!appxDivs.app) return console.error(`couldn't find app element!!`);
 
@@ -381,7 +388,7 @@ height: 100%;
                                 case 'META':
                                 case 'TITLE':
                                 break;
-                            
+
                                 default:
                                     appxBody.insertAdjacentElement('beforeend', elmnt);
                                 break;
@@ -504,7 +511,7 @@ height: 100%;
         }, animationMs - 15);
 
         setTimeout(() => {
-            
+
             // clear everything from appx-container
             if (appxDivs.taskIcon) appxDivs.taskIcon.src = '';
             if (appxDivs.taskTitle) appxDivs.taskTitle.innerHTML = '';
