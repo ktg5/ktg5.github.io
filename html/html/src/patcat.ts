@@ -96,6 +96,7 @@ let moveTimeout: Date = new Date(0);
 // menus
 /**
  * swaps to the next cat in line of the cat list
+ * @param force not needed, but can force specific cat, like for startup
  */
 function swapCat(force?: CatName) {
     let nextKey: CatName;
@@ -105,16 +106,13 @@ function swapCat(force?: CatName) {
     // get currentCat index within catSources
     if (force === undefined) {
         keys = Object.keys(catSources);
-        console.log('keys', keys);
         index = keys.findIndex((key) => catSources[key as CatName] === currentCat);
 
         let nextIndex = index;
         if ((index + 1) > (keys.length - 1)) nextIndex = 0;
         else nextIndex++;
-        console.log("nextIndex", nextIndex);
 
         nextKey = keys[nextIndex] as CatName;
-        console.log("nextKey", nextKey);
     } else nextKey = force;
 
     // stop prrs from currentCat

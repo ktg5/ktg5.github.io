@@ -782,21 +782,24 @@ window.addEventListener('load', async () => {
         // ktg5 socials
         // Init YouTube tile
         function initYTTile(data: any) {
-            let tileTitle = "Latest Video";
-            let desc2Txt = '';
-            switch (data.type) {
-                case 'premiere':
-                    if (!data.premiereTime) return console.error('"data.premiereTime" is not defined for "premiere" type');
-                    tileTitle = "Next Video";
-                    desc2Txt = `Premieres in ${calcDateDiffToTxt(new Date(data.premiereTime))}`;
-                break;
+            try {
+                if (data.err) throw new Error(`yt data returned the following err: type="${data.err.type}",msg="${data.err.msg}"`);
 
-                default:
-                    desc2Txt = `${data.published}${typeof data.views == "string" ? ` - ${data.views}` : ""}`;
-                break;
-            }
+                let tileTitle = "Latest Video";
+                let desc2Txt = '';
+                switch (data.type) {
+                    case 'premiere':
+                        if (!data.premiereTime) return console.error('"data.premiereTime" is not defined for "premiere" type');
+                        tileTitle = "Next Video";
+                        desc2Txt = `Premieres in ${calcDateDiffToTxt(new Date(data.premiereTime))}`;
+                    break;
 
-            ytDataDiv.innerHTML += `
+                    default:
+                        desc2Txt = `${data.published}${typeof data.views == "string" ? ` - ${data.views}` : ""}`;
+                    break;
+                }
+
+                ytDataDiv.innerHTML += `
 <div class="item-tile" data-scroll-delay="5" data-item-style="text">
     <div class="item-data" style="padding-top: 10px">
         <h2>${tileTitle}</h2>
@@ -805,7 +808,10 @@ window.addEventListener('load', async () => {
     </div>
     <div class="item-image"><img src="${data.thumbnails[0].url}" style="height: 140%;"></div>
 </div>
-            `;
+                `;
+            } catch (error) {
+                console.warn(error as any);
+            }
         }
 
         // Get YouTube Information
@@ -821,7 +827,6 @@ window.addEventListener('load', async () => {
                 data.forEach((subData: any) => { initYTTile(subData) });
             }
             else initYTTile(data);
-
             ytDataDiv.style.display = '';
         });
 
@@ -867,11 +872,10 @@ window.addEventListener('load', async () => {
             await demand("https://api.ktg5.online/latestTwit", {
                 method: "POST"
             }).then(async (d) => {
-                if (!d.ok) return console.warn(`twitter lookups are not working!!! FUCK TWITTER!!!!!!!!`);
+                const data = await d.json();
 
-                const json = await d.json();
-
-                if (json.err) return;
+                if (data.err) throw new Error(`twitter data returned the following err: type="${data.err.type}",msg="${data.err.msg}"`);
+                if (!d.ok) throw new Error(`twitter lookups are not working!!! FUCK TWITTER!!!!!!!!`);
 
                 const newTile = document.createElement('div');
                 newTile.classList.add(`item-tile`);
@@ -880,12 +884,12 @@ window.addEventListener('load', async () => {
                 newTile.innerHTML = `
 <div class="item-data" style="padding-top: 10px">
     <h3>Latest Tweet</h3>
-    <p class="desc1 one-line-text">${json.user.name} (${json.user.username})</p>
-    ${json.text ? `<p class="desc2 one-line-text">${json.text}</p>` : ''}
+    <p class="desc1 one-line-text">${data.user.name} (${data.user.username})</p>
+    ${data.text ? `<p class="desc2 one-line-text">${data.text}</p>` : ''}
     <p class="desc3 one-line-text">
-        <span style="margin-right: 8px">💬 ${json.stats.replies}</span>
-        <span style="margin-right: 8px">🔄 ${json.stats.retweets}</span>
-        <span>💙 ${json.stats.likes}</span>
+        <span style="margin-right: 8px">💬 ${data.stats.replies}</span>
+        <span style="margin-right: 8px">🔄 ${data.stats.retweets}</span>
+        <span>💙 ${data.stats.likes}</span>
     </p>
 </div>
 <div class="item-bg" style="background-image: #94e4e8;"></div>
@@ -893,7 +897,7 @@ window.addEventListener('load', async () => {
                 (twitterTile.querySelector('.item-tile-container') as HTMLElement).insertBefore(newTile, twitterTile.querySelectorAll('.item-tile')[1]);
             });
         } catch (error) {
-            console.error((error as any).stack ? (error as any).stack : error);
+            console.warn(error as any);
         }
 
 
