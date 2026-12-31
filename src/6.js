@@ -1,1 +1,1 @@
-var e={tabs:{color:`Color`},HitIndicatorColor:`Hit Indicator Color`,HitIndicatorColorKill:`Kill Indicator Color`};export{e as default};
+var e={tabs:{gameplay:`Gameplay`,controls:`Controls`,video:`Video`,sound:`Sound`,access:`Accessibility`,unsorted:`Unsorted`},CrossplayEnable:`Enable Crossplay`,HitIndicatorColor:`Hit Indicator Color`,HitIndicatorColorKill:`Kill Indicator Color`};export{e as default};
