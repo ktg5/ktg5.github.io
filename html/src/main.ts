@@ -477,26 +477,16 @@ window.addEventListener('load', async () => {
         if (mobileMode) return;
         clearedAdjusted = false;
 
-        (document.querySelectorAll('.group') as NodeListOf<HTMLElement>).forEach((group) => {
-            const groupHeight = group.clientHeight;
+        document.querySelectorAll<HTMLElement>('.group').forEach((group) => {
             const items = Array.from(group.children) as HTMLElement[];
-            const itemHeight = items[0]?.offsetHeight;
-            const gap = parseInt(getComputedStyle(group).gap);
+            const style = getComputedStyle(group);
+            const itemsRight = Math.max(...items.map((item) => item.offsetLeft + item.offsetWidth));
+            const width = itemsRight
+                + parseFloat(style.paddingRight)
+                + parseFloat(style.borderLeftWidth)
+                + parseFloat(style.borderRightWidth);
 
-            const totalHeightPerItem = itemHeight + gap;
-            const itemsPerColumn = Math.floor(groupHeight / totalHeightPerItem);
-            const numColumns = Math.ceil(items.length / itemsPerColumn);
-
-            let itemWidth = items[0]?.offsetWidth;
-            if (items[0].classList.contains('item-group-m')) {
-                const itemGroup = Array.from(items[0].children) as HTMLElement[];
-                itemGroup.forEach((item) => {
-                    itemWidth += item.offsetWidth + 4;
-                });
-            }
-
-            const calc = ((itemWidth + gap) * numColumns - gap) / 2;
-            group.style.width = `${calc}px`;
+            group.style.width = `${width}px`;
         });
     }
     let adjustGroupsInt = setInterval(adjustGroupWidths, 10);
